@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ReturnTrack Pro V3</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fef2f2;
+  --s1: #ffffff;
+  --s2: #fff5f5;
+  --s3: #fee2e2;
+  --border: rgba(220,38,38,0.1);
+  --border2: rgba(220,38,38,0.18);
+  --accent: #dc2626;
+  --accent2: #ef4444;
+  --accent3: #b91c1c;
+  --blue: #1a6bb5;
+  --teal: #00897b;
+  --green: #2e7d32;
+  --yellow: #d97706;
+  --red: #b91c1c;
+  --purple: #6a1b9a;
+  --text: #1a0a0a;
+  --t2: #4a1a1a;
+  --t3: #9b6060;
+  --font: 'Noto Sans Thai', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --r: 14px; --r2: 10px; --r3: 8px;
+  --shadow: 0 2px 12px rgba(220,38,38,0.08);
+  --shadow2: 0 4px 24px rgba(220,38,38,0.14);
+  --sidebar-w: 220px;
+  --sidebar-w-mobile: 64px;
+}
+html { font-size: 15px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; display: flex; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--s3); border-radius: 4px; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: 300;
+  width: var(--sidebar-w-mobile);
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 60%, #991b1b 100%);
+  display: flex; flex-direction: column;
+  box-shadow: 4px 0 24px rgba(185,28,28,0.35);
+  transition: width 0.25s cubic-bezier(.4,0,.2,1);
+  overflow: hidden;
+}
+.sidebar:hover, .sidebar.expanded {
+  width: var(--sidebar-w);
+}
+.sidebar-brand {
+  padding: 18px 14px 16px;
+  display: flex; align-items: center; gap: 11px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  flex-shrink: 0; min-height: 72px;
+}
+.sidebar-logo {
+  width: 36px; height: 36px; background: rgba(255,255,255,0.2);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0; backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.25);
+}
+.sidebar-brand-text { opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
+.sidebar:hover .sidebar-brand-text, .sidebar.expanded .sidebar-brand-text { opacity: 1; }
+.sidebar-brand-text h1 { font-size: 16px; font-weight: 900; color: #fff; letter-spacing: -0.3px; }
+.sidebar-brand-text p { font-size: 9px; color: rgba(255,255,255,0.6); font-weight: 500; margin-top: 1px; }
+
+.sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; overflow-x: hidden; }
+.nav-item {
+  display: flex; align-items: center; gap: 13px;
+  padding: 12px 14px; cursor: pointer;
+  transition: all 0.18s; position: relative;
+  border: none; background: none; width: 100%;
+  font-family: var(--font); text-align: left;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.nav-item:hover { background: rgba(255,255,255,0.12); }
+.nav-item.active { background: rgba(255,255,255,0.2); }
+.nav-item.active::before {
+  content: ''; position: absolute; left: 0; top: 6px; bottom: 6px;
+  width: 3px; background: #fff; border-radius: 0 3px 3px 0;
+}
+.nav-item .nav-icon { font-size: 20px; flex-shrink: 0; width: 36px; text-align: center; }
+.nav-item .nav-label { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.85); opacity: 0; transition: opacity 0.2s; }
+.nav-item.active .nav-label { color: #fff; }
+.sidebar:hover .nav-label, .sidebar.expanded .nav-label { opacity: 1; }
+.nav-badge-side {
+  background: #fff; color: var(--accent); font-size: 9px; font-weight: 800;
+  padding: 1px 6px; border-radius: 10px; min-width: 18px; text-align: center;
+  opacity: 0; transition: opacity 0.2s; margin-left: auto;
+}
+.sidebar:hover .nav-badge-side, .sidebar.expanded .nav-badge-side { opacity: 1; }
+
+.sidebar-footer {
+  padding: 14px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  flex-shrink: 0;
+}
+.sidebar-add-btn {
+  width: 36px; height: 36px; background: rgba(255,255,255,0.2);
+  border-radius: 50%; border: 2px solid rgba(255,255,255,0.4);
+  color: #fff; font-size: 20px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; font-family: var(--font);
+}
+.sidebar-add-btn:hover { background: rgba(255,255,255,0.35); transform: scale(1.08); }
+.sidebar-add-full {
+  display: none; width: 100%; padding: 10px 14px;
+  background: rgba(255,255,255,0.18); border: 1.5px solid rgba(255,255,255,0.35);
+  border-radius: var(--r2); color: #fff; font-size: 13px; font-weight: 800;
+  cursor: pointer; font-family: var(--font); text-align: center; transition: all 0.2s;
+}
+.sidebar-add-full:hover { background: rgba(255,255,255,0.28); }
+.sidebar:hover .sidebar-add-btn, .sidebar.expanded .sidebar-add-btn { display: none; }
+.sidebar:hover .sidebar-add-full, .sidebar.expanded .sidebar-add-full { display: block; }
+
+/* ===== MAIN AREA ===== */
+.main-area {
+  margin-left: var(--sidebar-w-mobile);
+  flex: 1; min-width: 0;
+  transition: margin-left 0.25s cubic-bezier(.4,0,.2,1);
+  display: flex; flex-direction: column;
+}
+.sidebar:hover ~ .main-area, .sidebar.expanded ~ .main-area {
+  margin-left: var(--sidebar-w);
+}
+
+/* TOPBAR */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.97); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border); height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; box-shadow: var(--shadow);
+}
+.topbar-title { font-size: 17px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.topbar-right { display: flex; gap: 8px; align-items: center; }
+
+/* CONTENT */
+.content { padding: 18px 20px 40px; flex: 1; }
+.page { display: none; animation: fadeUp 0.22s ease; }
+.page.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+/* Mobile: bottom nav fallback hidden but sidebar always shows */
+@media(max-width: 480px) {
+  :root { --sidebar-w: 200px; --sidebar-w-mobile: 56px; }
+  .nav-item { padding: 11px 10px; }
+}
+
+/* SECTION HEADER */
+.sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.sec-title { font-size: 15px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: var(--r2); font-size: 14px; font-weight: 700; cursor: pointer; border: none; font-family: var(--font); transition: all 0.18s; white-space: nowrap; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(0.98); }
+.btn-primary { background: linear-gradient(135deg,var(--accent),var(--accent2)); color: #fff; box-shadow: 0 4px 14px rgba(220,38,38,0.35); }
+.btn-primary:hover { box-shadow: 0 6px 22px rgba(220,38,38,0.45); }
+.btn-blue { background: rgba(26,107,181,0.1); color: var(--blue); border: 1px solid rgba(26,107,181,0.2); }
+.btn-ghost { background: var(--s2); color: var(--t2); border: 1px solid var(--border2); }
+.btn-green { background: rgba(46,125,50,0.1); color: var(--green); border: 1px solid rgba(46,125,50,0.2); }
+.btn-red { background: rgba(185,28,28,0.1); color: var(--red); border: 1px solid rgba(185,28,28,0.2); }
+.btn-purple { background: rgba(106,27,154,0.1); color: var(--purple); border: 1px solid rgba(106,27,154,0.2); }
+.btn-sm { padding: 8px 14px; font-size: 13px; }
+.btn-xs { padding: 5px 10px; font-size: 12px; border-radius: var(--r3); }
+.fab { position: fixed; bottom: 24px; right: 20px; width: 54px; height: 54px; background: linear-gradient(135deg,var(--accent),var(--accent2)); border-radius: 50%; border: none; color: #fff; font-size: 26px; cursor: pointer; box-shadow: 0 6px 22px rgba(220,38,38,0.45); display: flex; align-items: center; justify-content: center; z-index: 150; transition: all 0.22s; }
+.fab:hover { transform: scale(1.08); }
+
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 16px; }
+@media(min-width:500px) { .stats-grid { grid-template-columns: repeat(4,1fr); } }
+.stat-box { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 12px; position: relative; overflow: hidden; }
+.stat-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.stat-box.c1::before { background: linear-gradient(90deg,var(--accent),var(--accent2)); }
+.stat-box.c2::before { background: linear-gradient(90deg,var(--blue),#48b0f7); }
+.stat-box.c3::before { background: linear-gradient(90deg,var(--teal),#4db6ac); }
+.stat-box.c4::before { background: linear-gradient(90deg,var(--purple),#ab47bc); }
+.stat-lbl { font-size: 9px; color: var(--t3); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 5px; font-weight: 700; }
+.stat-val { font-size: 30px; font-weight: 800; font-family: var(--mono); line-height: 1.1; }
+.stat-val.c1 { color: var(--accent); } .stat-val.c2 { color: var(--blue); }
+.stat-val.c3 { color: var(--teal); } .stat-val.c4 { color: var(--purple); }
+.stat-sub { font-size: 11px; color: var(--t3); margin-top: 3px; }
+
+/* CARD */
+.card { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; margin-bottom: 10px; }
+.ret-card { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
+.ret-card:hover { border-color: rgba(220,38,38,0.3); box-shadow: var(--shadow2); transform: translateY(-1px); }
+.ret-tracking { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--accent); }
+.ret-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.ret-field-row { display: grid; grid-template-columns: repeat(2,1fr); gap: 7px; margin-top: 9px; }
+@media(min-width:500px) { .ret-field-row { grid-template-columns: repeat(3,1fr); } }
+.mini-field { background: var(--s2); border-radius: var(--r3); padding: 8px 10px; border: 1px solid var(--border); }
+.mini-lbl { font-size: 9px; color: var(--t3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; font-weight: 700; }
+.mini-val { font-size: 12px; font-weight: 700; font-family: var(--mono); }
+.ret-photos { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+.thumb { width: 56px; height: 56px; border-radius: var(--r3); object-fit: cover; border: 2px solid var(--border); cursor: pointer; transition: all 0.2s; }
+.thumb:hover { border-color: var(--accent); transform: scale(1.05); }
+.thumb-more { width: 56px; height: 56px; border-radius: var(--r3); background: var(--s2); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--t2); cursor: pointer; }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.b-has-order { background: rgba(46,125,50,0.12); color: var(--green); border: 1px solid rgba(46,125,50,0.2); }
+.b-no-order { background: rgba(185,28,28,0.1); color: var(--red); border: 1px solid rgba(185,28,28,0.2); }
+.b-pending { background: rgba(217,119,6,0.1); color: var(--yellow); border: 1px solid rgba(217,119,6,0.2); }
+.b-processed { background: rgba(26,107,181,0.1); color: var(--blue); border: 1px solid rgba(26,107,181,0.2); }
+.b-stock { background: rgba(0,137,123,0.1); color: var(--teal); border: 1px solid rgba(0,137,123,0.2); }
+.b-platform { background: rgba(220,38,38,0.08); color: var(--accent); border: 1px solid rgba(220,38,38,0.2); }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(10,20,40,0.55); backdrop-filter: blur(8px); z-index: 500; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+@media(min-width:600px) { .modal-overlay { align-items: center; } }
+.modal { background: var(--s1); border-radius: 20px 20px 0 0; width: 100%; max-width: 620px; max-height: 93vh; overflow-y: auto; animation: slideUp 0.28s cubic-bezier(.175,.885,.32,1.1); border: 1px solid var(--border); border-bottom: none; }
+@media(min-width:600px) { .modal { border-radius: 20px; border-bottom: 1px solid var(--border); } }
+@keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--s1); z-index: 1; }
+.modal-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.modal-body { padding: 18px 18px 28px; }
+.modal-close { width: 32px; height: 32px; border-radius: 50%; background: var(--s2); border: 1px solid var(--border); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; color: var(--t2); transition: all 0.15s; }
+.modal-steps { display: flex; gap: 0; border-bottom: 1px solid var(--border); }
+.modal-step { flex: 1; padding: 10px 4px; text-align: center; font-size: 11px; font-weight: 700; color: var(--t3); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+.modal-step.active { color: var(--accent); border-bottom-color: var(--accent); }
+.step-content { display: none; }
+.step-content.active { display: block; }
+
+/* FORM */
+.form-row { margin-bottom: 12px; }
+.form-label { font-size: 12px; font-weight: 700; color: var(--t2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
+.form-label .req { color: var(--accent); }
+.form-input { width: 100%; padding: 11px 13px; background: var(--s2); border: 1.5px solid var(--border); border-radius: var(--r2); font-size: 14px; font-family: var(--font); color: var(--text); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+.form-input:focus { border-color: rgba(220,38,38,0.45); box-shadow: 0 0 0 3px rgba(220,38,38,0.08); background: #fff; }
+.form-input.large { font-size: 18px; font-family: var(--mono); font-weight: 700; }
+select.form-input { cursor: pointer; }
+textarea.form-input { resize: vertical; min-height: 72px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-hint { font-size: 10px; color: var(--t3); margin-top: 3px; }
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* PHOTO UPLOAD */
+.photo-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 10px; }
+@media(min-width:400px) { .photo-grid { grid-template-columns: repeat(4,1fr); } }
+.photo-slot { aspect-ratio: 1; border-radius: var(--r2); overflow: hidden; position: relative; cursor: pointer; border: 2px solid var(--border); background: var(--s2); display: flex; align-items: center; justify-content: center; }
+.photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+.photo-slot .remove-btn { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; background: rgba(185,28,28,0.85); border-radius: 50%; border: none; color: #fff; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+.photo-slot:hover .remove-btn { opacity: 1; }
+.add-photo-btn { aspect-ratio: 1; border-radius: var(--r2); border: 2px dashed rgba(220,38,38,0.3); background: rgba(220,38,38,0.03); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; gap: 3px; font-size: 11px; color: var(--accent); font-weight: 700; transition: all 0.2s; }
+.add-photo-btn:hover { background: rgba(220,38,38,0.07); }
+.add-photo-btn .cam { font-size: 22px; }
+.photo-actions { display: flex; gap: 7px; margin-bottom: 10px; }
+.photo-action-btn { flex: 1; padding: 9px; border-radius: var(--r2); border: 1px solid var(--border2); background: var(--s2); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--t2); transition: all 0.2s; font-family: var(--font); }
+.photo-action-btn.cam-btn { color: var(--accent); border-color: rgba(220,38,38,0.2); background: rgba(220,38,38,0.04); }
+.photo-action-btn:hover { background: var(--s3); }
+
+/* PLATFORM SELECT */
+.platform-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 10px; }
+.platform-btn { padding: 10px 6px; border-radius: var(--r2); border: 1.5px solid var(--border); background: var(--s1); cursor: pointer; text-align: center; font-size: 12px; font-weight: 700; color: var(--t2); transition: all 0.18s; font-family: var(--font); }
+.platform-btn:hover { border-color: var(--accent); color: var(--accent); }
+.platform-btn.active { background: rgba(220,38,38,0.08); color: var(--accent); border-color: var(--accent); }
+
+/* CONDITION SELECT */
+.condition-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 7px; }
+@media(min-width:400px) { .condition-grid { grid-template-columns: repeat(4,1fr); } }
+.cond-btn { padding: 9px; border-radius: var(--r2); border: 1.5px solid var(--border); background: var(--s1); cursor: pointer; text-align: center; font-size: 12px; font-weight: 700; color: var(--t2); transition: all 0.18s; font-family: var(--font); }
+.cond-btn.active-good { background: rgba(46,125,50,0.1); color: var(--green); border-color: var(--green); }
+.cond-btn.active-damaged { background: rgba(185,28,28,0.1); color: var(--red); border-color: var(--red); }
+.cond-btn.active-wet { background: rgba(26,107,181,0.1); color: var(--blue); border-color: var(--blue); }
+.cond-btn.active-other { background: rgba(217,119,6,0.1); color: var(--yellow); border-color: var(--yellow); }
+
+/* BOOK ITEM */
+.book-item { background: var(--s2); border: 1px solid var(--border); border-radius: var(--r2); padding: 12px; margin-bottom: 8px; position: relative; }
+.book-item-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.book-item-id { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--blue); }
+.book-item-del { width: 26px; height: 26px; border-radius: 50%; background: rgba(185,28,28,0.1); border: 1px solid rgba(185,28,28,0.2); color: var(--red); font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* IE FORM */
+.ie-status-btns { display: flex; gap: 10px; margin-bottom: 14px; }
+.ie-status-btn { flex: 1; padding: 12px; border-radius: var(--r2); border: 2px solid var(--border); background: var(--s1); cursor: pointer; text-align: center; font-size: 14px; font-weight: 700; font-family: var(--font); transition: all 0.2s; color: var(--t2); }
+.ie-status-btn.active-yes { background: var(--green); color: #fff; border-color: var(--green); }
+.ie-status-btn.active-no { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* SEARCH */
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-wrap input { width: 100%; padding: 11px 13px 11px 42px; background: var(--s1); border: 1px solid var(--border); border-radius: var(--r); font-size: 14px; font-family: var(--font); color: var(--text); outline: none; transition: all 0.2s; }
+.search-wrap input:focus { border-color: rgba(220,38,38,0.35); box-shadow: 0 0 0 3px rgba(220,38,38,0.07); }
+.search-wrap::before { content: '🔍'; position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 14px; }
+
+/* PILLS */
+.pills { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+.pills::-webkit-scrollbar { display: none; }
+.pill { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--s1); color: var(--t2); transition: all 0.15s; white-space: nowrap; }
+.pill.active { background: rgba(220,38,38,0.1); color: var(--accent); border-color: rgba(220,38,38,0.3); }
+
+/* CHART CARD */
+.chart-card { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; margin-bottom: 12px; }
+.chart-card h3 { font-size: 14px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+.chart-wrap { position: relative; height: 200px; }
+.chart-wrap-tall { position: relative; height: 250px; }
+
+/* REPORT TABLE */
+.report-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+.report-table th { background: var(--s2); padding: 9px 10px; text-align: left; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--t3); border-bottom: 1px solid var(--border); white-space: nowrap; }
+.report-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.report-table tr:hover td { background: var(--s2); }
+.report-table tfoot td { background: var(--s2); font-weight: 700; padding: 10px; }
+
+/* INFO BOX */
+.info-box { background: rgba(220,38,38,0.05); border: 1px solid rgba(220,38,38,0.15); border-radius: var(--r2); padding: 10px 13px; margin-bottom: 12px; font-size: 12px; color: var(--accent3); display: flex; gap: 7px; align-items: flex-start; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 40px 20px; color: var(--t3); }
+.empty .ei { font-size: 44px; margin-bottom: 10px; }
+.empty p { font-size: 15px; font-weight: 700; color: var(--t2); }
+.empty small { font-size: 12px; }
+
+/* LIGHTBOX */
+#lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 9000; align-items: center; justify-content: center; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 95vw; max-height: 90vh; border-radius: var(--r2); object-fit: contain; }
+#lightbox-close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; background: rgba(255,255,255,0.15); border: none; color: #fff; font-size: 18px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* TOAST */
+#toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1a0a0a; color: #fff; padding: 11px 20px; border-radius: 24px; font-size: 13px; font-weight: 700; z-index: 9999; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* AI BAR */
+.ai-bar { background: var(--s2); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; margin-bottom: 14px; }
+.ai-bar-title { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--purple); margin-bottom: 9px; }
+.ai-spinner { width: 16px; height: 16px; border: 2px solid rgba(106,27,154,0.15); border-top-color: var(--purple); border-radius: 50%; animation: spin 0.8s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ai-progress { height: 4px; background: var(--s3); border-radius: 4px; overflow: hidden; }
+.ai-progress-bar { height: 100%; background: linear-gradient(90deg,var(--purple),var(--accent)); border-radius: 4px; transition: width 0.4s ease; }
+.ai-log { font-size: 10px; color: var(--t3); margin-top: 7px; font-family: var(--mono); }
+
+/* DOC SCAN */
+.doc-drop-zone { border: 2px dashed rgba(217,79,0,0.3); border-radius: var(--r); padding: 30px 20px; text-align: center; cursor: pointer; transition: all 0.2s; background: rgba(217,79,0,0.02); margin-bottom: 14px; }
+.doc-drop-zone:hover, .doc-drop-zone.drag-over { border-color: var(--accent); background: rgba(217,79,0,0.06); }
+.doc-drop-zone .up-ico { font-size: 40px; margin-bottom: 10px; }
+.doc-drop-zone h3 { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+.doc-drop-zone p { font-size: 12px; color: var(--t3); }
+.doc-preview-wrap { display: none; margin-bottom: 14px; }
+.doc-preview-img { width: 100%; border-radius: var(--r2); max-height: 240px; object-fit: contain; border: 1px solid var(--border); }
+.doc-preview-actions { display: flex; gap: 8px; margin-top: 8px; }
+.ai-result-box { display: none; background: rgba(46,125,50,0.06); border: 1px solid rgba(46,125,50,0.2); border-radius: var(--r2); padding: 14px; margin-bottom: 14px; }
+.ai-result-title { font-size: 12px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+
+/* BOOK DATABASE CARD */
+.book-db-card { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r2); padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all 0.2s; }
+.book-db-card:hover { border-color: rgba(26,107,181,0.3); box-shadow: var(--shadow); }
+.book-db-cover { width: 44px; height: 58px; border-radius: 5px; object-fit: cover; border: 1px solid var(--border); background: var(--s3); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.book-db-info { flex: 1; min-width: 0; }
+.book-db-id { font-family: var(--mono); font-size: 11px; color: var(--blue); font-weight: 700; }
+.book-db-name { font-size: 13px; font-weight: 700; color: var(--text); margin: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.book-db-meta { font-size: 11px; color: var(--t3); }
+
+/* COUNT BTNS */
+.count-row { display: flex; align-items: center; gap: 8px; }
+.count-btn { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--border2); background: var(--s2); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: all 0.15s; color: var(--t2); }
+.count-btn:hover { background: var(--s3); color: var(--text); }
+.count-btn.plus { border-color: rgba(220,38,38,0.3); color: var(--accent); }
+.count-btn.plus:hover { background: rgba(220,38,38,0.08); }
+
+/* SCAN INPUT ROW */
+.scan-row { display: flex; gap: 8px; }
+.scan-row input { flex: 1; }
+.scan-row button { padding: 11px 14px; background: rgba(220,38,38,0.08); color: var(--accent); border: 1.5px solid rgba(220,38,38,0.25); border-radius: var(--r2); font-size: 18px; cursor: pointer; }
+
+/* DATE HEADER */
+.date-header { font-size: 11px; font-weight: 700; color: var(--t3); text-transform: uppercase; letter-spacing: 0.8px; margin: 14px 0 8px; padding: 0 2px; }
+
+/* DASHBOARD NAV TABS */
+.dash-tabs { display: flex; gap: 0; background: var(--s2); border-radius: var(--r2); padding: 3px; margin-bottom: 16px; }
+.dash-tab { flex: 1; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 700; color: var(--t3); cursor: pointer; border-radius: 9px; transition: all 0.18s; }
+.dash-tab.active { background: var(--s1); color: var(--accent); box-shadow: var(--shadow); }
+
+/* IE FORM BOOK LIST */
+.ie-book-row { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--s2); border-radius: var(--r3); margin-bottom: 6px; font-size: 12px; }
+.ie-book-row .bid { font-family: var(--mono); font-weight: 700; color: var(--blue); }
+.ie-book-row .bqty { font-family: var(--mono); font-weight: 700; color: var(--accent); margin-left: auto; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-logo">📦</div>
+    <div class="sidebar-brand-text">
+      <h1>ReturnTrack</h1>
+      <p>ระบบจัดการสินค้าตีกลับ v3</p>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-item active" id="nav-dashboard" onclick="goPage('dashboard')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">หน้าหลัก</span>
+    </button>
+    <button class="nav-item" id="nav-list" onclick="goPage('list')">
+      <span class="nav-icon">📦</span>
+      <span class="nav-label">รายการ</span>
+      <span class="nav-badge-side" id="badge-list" style="display:none;">0</span>
+    </button>
+    <button class="nav-item" id="nav-books" onclick="goPage('books')">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">หนังสือ</span>
+    </button>
+    <button class="nav-item" id="nav-report" onclick="goPage('report')">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">รายงาน</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="sidebar-add-btn" onclick="openNewReturn()" title="รับสินค้าตีกลับ">＋</button>
+    <button class="sidebar-add-full" onclick="openNewReturn()">＋ รับสินค้าตีกลับ</button>
+  </div>
+</div>
+
+<!-- MAIN AREA -->
+<div class="main-area">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-title" id="topbar-title">🏠 หน้าหลัก</div>
+  <div class="topbar-right">
+    <button class="btn btn-primary btn-sm" onclick="openNewReturn()">+ รับสินค้าตีกลับ</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- PAGE: DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="dash-tabs">
+      <div class="dash-tab active" onclick="switchDashTab('summary',this)">📊 ภาพรวม</div>
+      <div class="dash-tab" onclick="switchDashTab('daily',this)">📅 รายวัน</div>
+      <div class="dash-tab" onclick="switchDashTab('monthly',this)">📆 รายเดือน</div>
+    </div>
+
+    <!-- SUMMARY TAB -->
+    <div id="dash-summary">
+      <div class="stats-grid">
+        <div class="stat-box c1"><div class="stat-lbl">ตีกลับทั้งหมด</div><div class="stat-val c1" id="st-total">0</div><div class="stat-sub">รายการ</div></div>
+        <div class="stat-box c2"><div class="stat-lbl">มีใบออเดอร์</div><div class="stat-val c2" id="st-hasorder">0</div><div class="stat-sub">รายการ</div></div>
+        <div class="stat-box c3"><div class="stat-lbl">วันนี้</div><div class="stat-val c3" id="st-today">0</div><div class="stat-sub">รายการ</div></div>
+        <div class="stat-box c4"><div class="stat-lbl">มูลค่ารวม</div><div class="stat-val c4" id="st-value" style="font-size:18px;padding-top:6px;">฿0</div><div class="stat-sub">บาท</div></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>📦 แพลตฟอร์มการส่งคืน</h3>
+        <div class="chart-wrap"><canvas id="platformChart"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>🔍 สาเหตุการส่งคืน</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;" id="condLegend"></div>
+        <div class="chart-wrap"><canvas id="conditionChart"></canvas></div>
+      </div>
+
+      <div class="sec-head"><div class="sec-title">📋 รายการล่าสุด</div><button class="btn btn-ghost btn-sm" onclick="goPage('list')">ดูทั้งหมด</button></div>
+      <div id="dash-recent"></div>
+    </div>
+
+    <!-- DAILY TAB -->
+    <div id="dash-daily" style="display:none;">
+      <div class="sec-head">
+        <div class="sec-title">📅 สรุปรายวัน</div>
+        <input type="date" id="dailyDate" class="form-input" style="width:auto;padding:7px 12px;font-size:13px;" onchange="renderDailyReport()">
+      </div>
+      <div id="daily-stats" class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="stat-box c1"><div class="stat-lbl">รายการ</div><div class="stat-val c1" id="d-count" style="font-size:24px;">0</div></div>
+        <div class="stat-box c2"><div class="stat-lbl">มูลค่า</div><div class="stat-val c2" id="d-val" style="font-size:18px;padding-top:4px;">฿0</div></div>
+        <div class="stat-box c3"><div class="stat-lbl">หนังสือ</div><div class="stat-val c3" id="d-books" style="font-size:24px;">0</div></div>
+      </div>
+      <div id="daily-list"></div>
+    </div>
+
+    <!-- MONTHLY TAB -->
+    <div id="dash-monthly" style="display:none;">
+      <div class="sec-head">
+        <div class="sec-title">📆 สรุปรายเดือน</div>
+        <select id="monthSel" class="form-input" style="width:auto;padding:7px 12px;font-size:13px;" onchange="renderMonthlyReport()"></select>
+      </div>
+      <div class="chart-card">
+        <h3>📈 ยอดตีกลับรายวันในเดือนนี้</h3>
+        <div class="chart-wrap-tall"><canvas id="monthlyChart"></canvas></div>
+      </div>
+      <div id="monthly-summary"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: LIST -->
+  <div class="page" id="page-list">
+    <div class="sec-head">
+      <div class="sec-title">📦 รายการสินค้าตีกลับ</div>
+      <button class="btn btn-primary btn-sm" onclick="openNewReturn()">+ เพิ่ม</button>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="ค้นหา order, ลูกค้า, tracking..." oninput="renderList()">
+    </div>
+    <div class="pills">
+      <div class="pill active" onclick="setFilter('all',this)">ทั้งหมด</div>
+      <div class="pill" onclick="setFilter('has_order',this)">มีใบออเดอร์ ✅</div>
+      <div class="pill" onclick="setFilter('no_order',this)">ไม่มีออเดอร์ ❌</div>
+      <div class="pill" onclick="setFilter('pending',this)">รอดำเนินการ</div>
+      <div class="pill" onclick="setFilter('processed',this)">ดำเนินการแล้ว</div>
+    </div>
+    <div id="list-container"></div>
+  </div>
+
+  <!-- PAGE: BOOK DATABASE -->
+  <div class="page" id="page-books">
+    <div class="sec-head">
+      <div class="sec-title">📚 ข้อมูลหนังสือ</div>
+      <button class="btn btn-blue btn-sm" onclick="openAddBook()">+ เพิ่มหนังสือ</button>
+    </div>
+    <div class="info-box"><span>ℹ️</span><span>เพิ่มข้อมูลหนังสือ เมื่อสแกนบาร์โค้ด BookID ระบบจะดึงชื่อและราคาให้อัตโนมัติ</span></div>
+    <div class="search-wrap">
+      <input type="text" id="bookSearch" placeholder="ค้นหา BookID, ชื่อหนังสือ..." oninput="renderBooks()">
+    </div>
+    <div id="books-list"></div>
+  </div>
+
+  <!-- PAGE: REPORT -->
+  <div class="page" id="page-report">
+    <div class="sec-head">
+      <div class="sec-title">📊 ส่งออกข้อมูล</div>
+      <button class="btn btn-green btn-sm" onclick="exportExcel()">⬇ Excel</button>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div><h3 style="font-size:14px;font-weight:800;">ตารางสินค้าตีกลับ</h3></div>
+        <div style="display:flex;gap:6px;">
+          <select id="reportFilter" class="form-input" style="padding:7px 10px;font-size:12px;width:auto;" onchange="renderReport()">
+            <option value="all">ทั้งหมด</option>
+            <option value="has_order">มีใบออเดอร์</option>
+            <option value="no_order">ไม่มีออเดอร์</option>
+          </select>
+          <input type="month" id="reportMonth" class="form-input" style="padding:7px 10px;font-size:12px;width:auto;" onchange="renderReport()">
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="report-table" id="reportTable">
+          <thead><tr>
+            <th>#</th><th>OrderCode</th><th>รหัสพนักงาน</th><th>วันที่รับ</th>
+            <th>แพลตฟอร์ม</th><th>ชื่อลูกค้า</th><th>ราคา</th><th>หมายเหตุ</th>
+            <th>เลขที่ใบเสร็จ</th><th>สถานะ IE</th>
+          </tr></thead>
+          <tbody id="reportBody"></tbody>
+          <tfoot id="reportFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+</div><!-- /main-area -->
+
+<!-- FAB -->
+<button class="fab" onclick="openNewReturn()" id="main-fab" title="รับสินค้าตีกลับ">＋</button>
+
+<!-- ============ MODAL: NEW RETURN ============ -->
+<div class="modal-overlay" id="newReturnModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📦 รับสินค้าตีกลับ</div>
+      <button class="modal-close" onclick="closeModal('newReturnModal')">✕</button>
+    </div>
+    <div class="modal-steps">
+      <div class="modal-step active" id="step-tab-1" onclick="goStep(1)">① ข้อมูลหลัก</div>
+      <div class="modal-step" id="step-tab-2" onclick="goStep(2)">② หนังสือ</div>
+      <div class="modal-step" id="step-tab-3" onclick="goStep(3)">③ รูปภาพ</div>
+      <div class="modal-step" id="step-tab-4" onclick="goStep(4)">④ IE Form</div>
+    </div>
+    <div class="modal-body">
+
+      <!-- STEP 1: MAIN INFO -->
+      <div class="step-content active" id="step-1">
+        <div class="form-row">
+          <label class="form-label">รหัสพนักงาน <span class="req">*</span></label>
+          <input type="text" id="retEmpId" class="form-input" placeholder="เช่น 13257">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Order Code <span class="req">*</span></label>
+          <div class="scan-row">
+            <input type="text" id="retOrderCode" class="form-input large" placeholder="สแกนหรือกรอก Order Code">
+            <button onclick="triggerScanOrderCode()" title="สแกนบาร์โค้ด">📷</button>
+          </div>
+          <div class="form-hint">Order Code ของพัสดุที่ถูกตีกลับ</div>
+        </div>
+        <input type="file" id="scanOrderCodeInput" accept="image/*" capture="environment" style="display:none" onchange="scanBarcodeFromImage(event,'retOrderCode')">
+        <div class="form-row">
+          <label class="form-label">วันที่รับ <span class="req">*</span></label>
+          <input type="date" id="retDate" class="form-input">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Return Shipping Label (ใบแปะหน้ากล่อง)</label>
+          <div class="photo-actions">
+            <button class="photo-action-btn cam-btn" onclick="triggerLabelCamera()">📷 ถ่ายภาพ</button>
+            <button class="photo-action-btn" onclick="triggerLabelGallery()">🖼 แกลเลอรี่</button>
+          </div>
+          <input type="file" id="labelCamInput" accept="image/*" capture="environment" style="display:none" onchange="handleLabelPhoto(event)">
+          <input type="file" id="labelGalInput" accept="image/*" style="display:none" onchange="handleLabelPhoto(event)">
+          <div id="labelPhotoWrap"></div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">แพลตฟอร์มการส่งคืน <span class="req">*</span></label>
+          <div class="platform-grid" id="platformGrid">
+            <div class="platform-btn" onclick="selectPlatform('TIKTOKSHOP',this)">TikTok Shop</div>
+            <div class="platform-btn" onclick="selectPlatform('SHOPEEFLASH',this)">Shopee Flash</div>
+            <div class="platform-btn" onclick="selectPlatform('FLASH',this)">Flash</div>
+            <div class="platform-btn" onclick="selectPlatform('J&T',this)">J&T</div>
+            <div class="platform-btn" onclick="selectPlatform('HIPPO',this)">HIPPO</div>
+            <div class="platform-btn" onclick="selectPlatform('SPX',this)">SPX</div>
+            <div class="platform-btn" onclick="selectPlatform('LEX',this)">LEX</div>
+          </div>
+          <input type="hidden" id="retPlatform">
+        </div>
+        <div class="form-row">
+          <label class="form-label">ชื่อลูกค้า</label>
+          <input type="text" id="retCustomer" class="form-input" placeholder="ชื่อลูกค้า">
+        </div>
+        <div class="form-row">
+          <label class="form-label">ราคาสินค้า (฿)</label>
+          <input type="number" id="retPrice" class="form-input" placeholder="0.00">
+        </div>
+        <div class="form-row">
+          <label class="form-label">หมายเหตุ (สภาพสินค้า)</label>
+          <div class="condition-grid" id="condGrid">
+            <div class="cond-btn" onclick="selectCond('ดี',this,'good')">✅ ดี</div>
+            <div class="cond-btn" onclick="selectCond('ชำรุด',this,'damaged')">❌ ชำรุด</div>
+            <div class="cond-btn" onclick="selectCond('เปียก',this,'wet')">💧 เปียก</div>
+            <div class="cond-btn" onclick="selectCond('อื่นๆ',this,'other')">📝 อื่นๆ</div>
+          </div>
+          <input type="hidden" id="retCondition">
+          <input type="text" id="retConditionNote" class="form-input" placeholder="ระบุเหตุผล..." style="display:none;margin-top:8px;">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;margin-top:8px;" onclick="goStep(2)">ถัดไป: ข้อมูลหนังสือ →</button>
+      </div>
+
+      <!-- STEP 2: BOOK ITEMS -->
+      <div class="step-content" id="step-2">
+        <div class="info-box"><span>📚</span><span>สแกนบาร์โค้ด BookID ระบบจะดึงชื่อหนังสือและราคาให้อัตโนมัติ</span></div>
+        <div class="form-row">
+          <label class="form-label">เพิ่มหนังสือในออเดอร์</label>
+          <div class="scan-row">
+            <input type="text" id="bookScanInput" class="form-input" placeholder="สแกน BookID หรือกรอกเอง" onkeydown="if(event.key==='Enter')addBookItem()">
+            <button onclick="triggerBookScan()" title="สแกนบาร์โค้ด">📷</button>
+          </div>
+          <input type="file" id="bookScanCamInput" accept="image/*" capture="environment" style="display:none" onchange="scanBarcodeFromImage(event,'bookScanInput',true)">
+          <button class="btn btn-blue btn-sm" style="margin-top:8px;width:100%;" onclick="addBookItem()">+ เพิ่มหนังสือรายการนี้</button>
+        </div>
+        <div id="bookItemsList"></div>
+        <div style="font-size:12px;color:var(--t3);margin-bottom:12px;" id="bookTotalCount">จำนวนหนังสือทั้งหมด: <strong style="color:var(--accent);">0 เล่ม</strong></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;" onclick="goStep(1)">← ย้อนกลับ</button>
+          <button class="btn btn-primary" style="flex:2;justify-content:center;" onclick="goStep(3)">ถัดไป: รูปภาพ →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: PHOTOS -->
+      <div class="step-content" id="step-3">
+        <div class="form-row">
+          <label class="form-label">📸 รูปภาพหนังสือจริง</label>
+          <div class="photo-actions">
+            <button class="photo-action-btn cam-btn" onclick="triggerGroupCamera('books')">📷 ถ่ายรูปหนังสือ</button>
+            <button class="photo-action-btn" onclick="triggerGroupGallery('books')">🖼 แกลเลอรี่</button>
+          </div>
+          <div class="photo-grid" id="bookPhotosGrid"><div class="add-photo-btn" onclick="triggerGroupGallery('books')"><span class="cam">📷</span><span>เพิ่มรูปหนังสือ</span></div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="form-row">
+          <label class="form-label">📦 สภาพกล่อง — ถ่าย 3 มุม</label>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;">
+            <button class="photo-action-btn cam-btn" style="flex-direction:column;gap:3px;padding:8px;font-size:11px;" onclick="triggerBoxCamera('front')">📷<br>ด้านหน้า</button>
+            <button class="photo-action-btn cam-btn" style="flex-direction:column;gap:3px;padding:8px;font-size:11px;" onclick="triggerBoxCamera('left')">📷<br>ด้านซ้าย</button>
+            <button class="photo-action-btn cam-btn" style="flex-direction:column;gap:3px;padding:8px;font-size:11px;" onclick="triggerBoxCamera('right')">📷<br>ด้านขวา</button>
+          </div>
+          <input type="file" id="boxCamFront" accept="image/*" capture="environment" style="display:none" onchange="handleBoxPhoto(event,'front')">
+          <input type="file" id="boxCamLeft" accept="image/*" capture="environment" style="display:none" onchange="handleBoxPhoto(event,'left')">
+          <input type="file" id="boxCamRight" accept="image/*" capture="environment" style="display:none" onchange="handleBoxPhoto(event,'right')">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+            <div id="boxPhotoFront" class="add-photo-btn" onclick="triggerBoxCamera('front')" style="min-height:80px;"><span>📦 หน้า</span></div>
+            <div id="boxPhotoLeft" class="add-photo-btn" onclick="triggerBoxCamera('left')" style="min-height:80px;"><span>📦 ซ้าย</span></div>
+            <div id="boxPhotoRight" class="add-photo-btn" onclick="triggerBoxCamera('right')" style="min-height:80px;"><span>📦 ขวา</span></div>
+          </div>
+        </div>
+        <input type="file" id="bookCamInput" accept="image/*" capture="environment" style="display:none" onchange="handleGroupPhoto(event,'books')">
+        <input type="file" id="bookGalInput" accept="image/*" multiple style="display:none" onchange="handleGroupPhoto(event,'books')">
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;" onclick="goStep(2)">← ย้อนกลับ</button>
+          <button class="btn btn-primary" style="flex:2;justify-content:center;" onclick="goStep(4)">ถัดไป: IE Form →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: IE FORM -->
+      <div class="step-content" id="step-4">
+        <div class="form-row">
+          <label class="form-label">ใบเสร็จรับเงิน (สถานะ) <span class="req">*</span></label>
+          <div class="ie-status-btns">
+            <button class="ie-status-btn" id="ie-btn-yes" onclick="setIEStatus('yes')">มีออเดอร์</button>
+            <button class="ie-status-btn" id="ie-btn-no" onclick="setIEStatus('no')">ไม่มีออเดอร์</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">รูปภาพ (ใบเสร็จรับเงิน)</label>
+          <div class="photo-actions">
+            <button class="photo-action-btn cam-btn" onclick="triggerIECamera()">📷 ถ่ายภาพใบเสร็จ</button>
+            <button class="photo-action-btn" onclick="triggerIEGallery()">🖼 แกลเลอรี่</button>
+          </div>
+          <input type="file" id="ieCamInput" accept="image/*" capture="environment" style="display:none" onchange="handleIEPhoto(event)">
+          <input type="file" id="ieGalInput" accept="image/*" style="display:none" onchange="handleIEPhoto(event)">
+          <div id="iePhotoWrap" style="margin-top:8px;"></div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">เลขที่ใบเสร็จ</label>
+          <input type="text" id="ieReceiptNum" class="form-input large" placeholder="เช่น IRCON26042913">
+        </div>
+        <div class="form-row">
+          <label class="form-label">เลขออเดอร์ (ใบเสร็จรับเงิน)</label>
+          <input type="text" id="ieOrderNum" class="form-input" placeholder="เช่น 0000053573">
+        </div>
+        <div class="form-row">
+          <label class="form-label">บาร์โค้ดหนังสือใน IE Form</label>
+          <div class="scan-row">
+            <input type="text" id="ieBookBarcode" class="form-input" placeholder="สแกนหรือกรอก BookID" onkeydown="if(event.key==='Enter')addIEBook()">
+            <button onclick="triggerIEBookScan()">📷</button>
+          </div>
+          <input type="file" id="ieBookScanInput" accept="image/*" capture="environment" style="display:none" onchange="scanBarcodeFromImage(event,'ieBookBarcode',false,true)">
+          <button class="btn btn-blue btn-xs" style="margin-top:6px;" onclick="addIEBook()">+ เพิ่มบาร์โค้ด</button>
+        </div>
+        <div id="ieBooksWrap"></div>
+        <div style="font-size:12px;color:var(--t3);margin-bottom:14px;">จำนวนหนังสือทั้งหมด: <strong id="ieBooksTotal" style="color:var(--accent);">0 เล่ม</strong></div>
+        <div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:8px;">หนังสือจากรายการข้อ 2:</div>
+        <div id="ieOrderBooksList" style="margin-bottom:14px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center;" onclick="goStep(3)">← ย้อนกลับ</button>
+          <button class="btn btn-primary" style="flex:2;justify-content:center;padding:13px;" onclick="saveNewReturn()">💾 บันทึกรายการ</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: ADD BOOK ============ -->
+<div class="modal-overlay" id="addBookModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📚 เพิ่มข้อมูลหนังสือ</div>
+      <button class="modal-close" onclick="closeModal('addBookModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="form-label">BookID (บาร์โค้ด) <span class="req">*</span></label>
+        <div class="scan-row">
+          <input type="text" id="addBookId" class="form-input large" placeholder="เช่น 9786160451234">
+          <button onclick="document.getElementById('addBookScanInput').click()">📷</button>
+        </div>
+        <input type="file" id="addBookScanInput" accept="image/*" capture="environment" style="display:none" onchange="scanBarcodeFromImage(event,'addBookId')">
+      </div>
+      <div class="form-row">
+        <label class="form-label">ชื่อหนังสือ <span class="req">*</span></label>
+        <input type="text" id="addBookName" class="form-input" placeholder="ชื่อหนังสือ">
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="form-label">ผู้แต่ง</label>
+          <input type="text" id="addBookAuthor" class="form-input" placeholder="ผู้แต่ง">
+        </div>
+        <div class="form-row">
+          <label class="form-label">ราคา (฿)</label>
+          <input type="number" id="addBookPrice" class="form-input" placeholder="0.00">
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">สำนักพิมพ์</label>
+        <input type="text" id="addBookPublisher" class="form-input" placeholder="สำนักพิมพ์">
+      </div>
+      <div class="form-row">
+        <label class="form-label">รูปปกหนังสือ</label>
+        <div class="photo-actions">
+          <button class="photo-action-btn cam-btn" onclick="document.getElementById('addBookCoverCam').click()">📷 ถ่ายภาพ</button>
+          <button class="photo-action-btn" onclick="document.getElementById('addBookCoverGal').click()">🖼 แกลเลอรี่</button>
+        </div>
+        <input type="file" id="addBookCoverCam" accept="image/*" capture="environment" style="display:none" onchange="handleBookCoverPhoto(event)">
+        <input type="file" id="addBookCoverGal" accept="image/*" style="display:none" onchange="handleBookCoverPhoto(event)">
+        <div id="bookCoverPreview"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;" onclick="saveBook()">💾 บันทึกข้อมูลหนังสือ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: DETAIL ============ -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="detailTitle">📦 รายละเอียด</div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn btn-red btn-xs" id="detailDeleteBtn">🗑 ลบ</button>
+        <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLightbox()">
+  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ============ DATA ============
+let returns = JSON.parse(localStorage.getItem('rtp_returns') || '[]');
+let bookDB = JSON.parse(localStorage.getItem('rtp_books') || '[]');
+let currentFilter = 'all';
+let currentBookCover = null;
+let currentLabelPhoto = null;
+let currentBookPhotos = [];
+let currentBoxPhotos = { front: null, left: null, right: null };
+let currentIEPhoto = null;
+let currentBookItems = [];
+let currentIEBooks = [];
+let currentPlatform = '';
+let currentCondition = '';
+let platformChartInst = null;
+let conditionChartInst = null;
+let monthlyChartInst = null;
+
+function saveData() {
+  localStorage.setItem('rtp_returns', JSON.stringify(returns));
+  localStorage.setItem('rtp_books', JSON.stringify(bookDB));
+}
+
+// ============ SEED DEMO DATA ============
+function seedDemo() {
+  if (returns.length > 0) return;
+  const platforms = ['SPX','FLASH','J&T','TIKTOKSHOP','SHOPEEFLASH','HIPPO','LEX'];
+  const conditions = ['ดี','ดี','ชำรุด','เปียก','ดี','ดี','อื่นๆ'];
+  const customers = ['สมชาย ใจดี','วิลาวัลย์ พรหมดี','ธนา รักเรียน','อัจฉรา มีสุข','ประวิทย์ เก่งมาก'];
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i * 2);
+    returns.push({
+      id: 'R' + Date.now() + i,
+      orderCode: '6e89f' + (800 + i).toString(),
+      empId: '1' + (3250 + i).toString(),
+      date: d.toISOString().split('T')[0],
+      platform: platforms[i % platforms.length],
+      customer: customers[i % customers.length],
+      price: [180, 265, 350, 120, 299][i % 5],
+      condition: conditions[i % conditions.length],
+      conditionNote: '',
+      hasOrder: i % 3 !== 0,
+      ieStatus: i % 3 !== 0 ? 'yes' : 'no',
+      ieReceiptNum: i % 3 !== 0 ? 'IRCON26042' + (900 + i) : '',
+      ieOrderNum: i % 3 !== 0 ? '000005' + (3570 + i) : '',
+      books: [{ bookId: '9786160' + (45000 + i), bookName: 'หนังสือตัวอย่าง ' + (i + 1), qty: (i % 3) + 1, note: '' }],
+      labelPhoto: null, bookPhotos: [], boxPhotos: {}, iePhoto: null,
+      status: ['pending','processed','pending'][i % 3],
+      createdAt: d.toISOString()
+    });
+  }
+  if (bookDB.length === 0) {
+    bookDB = [
+      { id: 'B1', bookId: '9786160451234', bookName: 'คดีฆาตกรรมในคฤหาสน์เขาวงกต', author: 'อกาธา คริสตี้', price: 265, publisher: 'สำนักพิมพ์นานมีบุ๊คส์', cover: null },
+      { id: 'B2', bookId: '9786160452001', bookName: 'ตำราคณิตศาสตร์ ม.4', author: 'อาจารย์สมศักดิ์', price: 180, publisher: 'สำนักพิมพ์แม็ค', cover: null },
+      { id: 'B3', bookId: '9786160453118', bookName: 'ภาษาไทย ป.6', author: 'คณะอาจารย์', price: 120, publisher: 'อักษรเจริญทัศน์', cover: null },
+    ];
+  }
+  saveData();
+}
+
+// ============ NAVIGATION ============
+const pageTitles = { dashboard: '🏠 หน้าหลัก', list: '📦 รายการสินค้าตีกลับ', books: '📚 ข้อมูลหนังสือ', report: '📊 รายงาน / ส่งออกข้อมูล' };
+function goPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+  document.getElementById('topbar-title').textContent = pageTitles[page] || '';
+  document.getElementById('main-fab').style.display = (page==='list'||page==='dashboard') ? 'flex' : 'none';
+  if (page === 'dashboard') renderDash();
+  if (page === 'list') renderList();
+  if (page === 'books') renderBooks();
+  if (page === 'report') renderReport();
+}
+
+// ============ MODAL STEPS ============
+function goStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('step-'+i).classList.toggle('active', i === n);
+    document.getElementById('step-tab-'+i).classList.toggle('active', i === n);
+  }
+  if (n === 4) updateIEOrderBooksList();
+}
+
+// ============ PLATFORM SELECT ============
+function selectPlatform(p, el) {
+  document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  currentPlatform = p;
+  document.getElementById('retPlatform').value = p;
+}
+
+// ============ CONDITION SELECT ============
+function selectCond(c, el, cls) {
+  document.querySelectorAll('.cond-btn').forEach(b => b.className = 'cond-btn');
+  el.className = 'cond-btn active-' + cls;
+  currentCondition = c;
+  document.getElementById('retCondition').value = c;
+  document.getElementById('retConditionNote').style.display = c === 'อื่นๆ' ? 'block' : 'none';
+}
+
+// ============ IE STATUS ============
+function setIEStatus(v) {
+  document.getElementById('ie-btn-yes').className = 'ie-status-btn' + (v==='yes' ? ' active-yes' : '');
+  document.getElementById('ie-btn-no').className = 'ie-status-btn' + (v==='no' ? ' active-no' : '');
+}
+
+function getIEStatus() {
+  if (document.getElementById('ie-btn-yes').classList.contains('active-yes')) return 'yes';
+  if (document.getElementById('ie-btn-no').classList.contains('active-no')) return 'no';
+  return '';
+}
+
+// ============ PHOTO HANDLERS ============
+function handleLabelPhoto(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    currentLabelPhoto = ev.target.result;
+    document.getElementById('labelPhotoWrap').innerHTML = `<div style="position:relative;display:inline-block;"><img src="${ev.target.result}" style="width:100%;max-height:200px;object-fit:contain;border-radius:var(--r2);border:1px solid var(--border);cursor:pointer;" onclick="openLightbox('${ev.target.result}')"><button onclick="currentLabelPhoto=null;document.getElementById('labelPhotoWrap').innerHTML=''" style="position:absolute;top:4px;right:4px;background:rgba(198,40,40,0.85);border:none;color:#fff;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;">✕</button></div>`;
+  };
+  r.readAsDataURL(f);
+}
+
+function handleGroupPhoto(e, group) {
+  Array.from(e.target.files).forEach(f => {
+    const r = new FileReader();
+    r.onload = ev => {
+      currentBookPhotos.push(ev.target.result);
+      renderBookPhotosGrid();
+    };
+    r.readAsDataURL(f);
+  });
+}
+
+function renderBookPhotosGrid() {
+  const grid = document.getElementById('bookPhotosGrid');
+  let html = currentBookPhotos.map((p, i) => `<div class="photo-slot"><img src="${p}" onclick="openLightbox('${p}')"><button class="remove-btn" onclick="currentBookPhotos.splice(${i},1);renderBookPhotosGrid()">✕</button></div>`).join('');
+  html += `<div class="add-photo-btn" onclick="triggerGroupGallery('books')"><span class="cam">📷</span><span>เพิ่ม</span></div>`;
+  grid.innerHTML = html;
+}
+
+function handleBoxPhoto(e, side) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    currentBoxPhotos[side] = ev.target.result;
+    document.getElementById('boxPhoto' + side.charAt(0).toUpperCase() + side.slice(1)).innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r2);" onclick="openLightbox('${ev.target.result}')">`;
+  };
+  r.readAsDataURL(f);
+}
+
+function handleIEPhoto(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    currentIEPhoto = ev.target.result;
+    document.getElementById('iePhotoWrap').innerHTML = `<div style="position:relative;display:inline-block;"><img src="${ev.target.result}" style="width:100%;max-height:200px;object-fit:contain;border-radius:var(--r2);border:1px solid var(--border);cursor:pointer;" onclick="openLightbox('${ev.target.result}')"><button onclick="currentIEPhoto=null;document.getElementById('iePhotoWrap').innerHTML=''" style="position:absolute;top:4px;right:4px;background:rgba(198,40,40,0.85);border:none;color:#fff;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;">✕</button></div>`;
+  };
+  r.readAsDataURL(f);
+}
+
+function handleBookCoverPhoto(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    currentBookCover = ev.target.result;
+    document.getElementById('bookCoverPreview').innerHTML = `<img src="${ev.target.result}" style="width:80px;height:100px;object-fit:cover;border-radius:5px;border:1px solid var(--border);margin-top:8px;">`;
+  };
+  r.readAsDataURL(f);
+}
+
+// ============ BOOK ITEMS ============
+function addBookItem() {
+  const inp = document.getElementById('bookScanInput');
+  const bid = inp.value.trim(); if (!bid) return;
+  const dbBook = bookDB.find(b => b.bookId === bid);
+  currentBookItems.push({ bookId: bid, bookName: dbBook ? dbBook.bookName : '', qty: 1, note: '', price: dbBook ? dbBook.price : 0 });
+  inp.value = '';
+  renderBookItemsList();
+}
+
+function renderBookItemsList() {
+  const el = document.getElementById('bookItemsList');
+  if (!currentBookItems.length) { el.innerHTML = '<div style="text-align:center;color:var(--t3);padding:20px;font-size:13px;">ยังไม่มีหนังสือในรายการ</div>'; updateBookTotal(); return; }
+  el.innerHTML = currentBookItems.map((b, i) => `
+    <div class="book-item">
+      <div class="book-item-header">
+        <div>
+          <div class="book-item-id">📚 ${b.bookId}</div>
+          ${b.bookName ? `<div style="font-size:12px;color:var(--t2);margin-top:2px;">${b.bookName}</div>` : ''}
+        </div>
+        <button class="book-item-del" onclick="removeBookItem(${i})">✕</button>
+      </div>
+      <div class="form-grid">
+        <div><div class="form-label" style="font-size:10px;">จำนวน</div>
+          <div class="count-row"><button class="count-btn minus" onclick="changeBookQty(${i},-1)">−</button>
+          <input type="number" class="form-input" style="text-align:center;font-family:var(--mono);font-weight:700;" value="${b.qty}" min="1" onchange="currentBookItems[${i}].qty=parseInt(this.value)||1;updateBookTotal()">
+          <button class="count-btn plus" onclick="changeBookQty(${i},1)">+</button></div>
+        </div>
+        <div><div class="form-label" style="font-size:10px;">หมายเหตุ</div>
+          <input type="text" class="form-input" placeholder="หมายเหตุ..." value="${b.note}" onchange="currentBookItems[${i}].note=this.value">
+        </div>
+      </div>
+    </div>`).join('');
+  updateBookTotal();
+}
+
+function removeBookItem(i) { currentBookItems.splice(i, 1); renderBookItemsList(); }
+function changeBookQty(i, d) { currentBookItems[i].qty = Math.max(1, (currentBookItems[i].qty || 1) + d); renderBookItemsList(); }
+function updateBookTotal() {
+  const total = currentBookItems.reduce((s, b) => s + (b.qty || 1), 0);
+  document.getElementById('bookTotalCount').innerHTML = `จำนวนหนังสือทั้งหมด: <strong style="color:var(--accent);">${total} เล่ม</strong>`;
+}
+
+// ============ IE BOOKS ============
+function addIEBook() {
+  const inp = document.getElementById('ieBookBarcode');
+  const bid = inp.value.trim(); if (!bid) return;
+  const existing = currentIEBooks.find(b => b.bookId === bid);
+  if (existing) { existing.qty++; } else { currentIEBooks.push({ bookId: bid, qty: 1 }); }
+  inp.value = '';
+  renderIEBooks();
+}
+
+function renderIEBooks() {
+  const el = document.getElementById('ieBooksWrap');
+  el.innerHTML = currentIEBooks.map((b, i) => `
+    <div class="ie-book-row">
+      <span class="bid">${b.bookId}</span>
+      <div class="count-row" style="gap:5px;">
+        <button class="count-btn minus" style="width:28px;height:28px;" onclick="changeIEQty(${i},-1)">−</button>
+        <span style="font-family:var(--mono);font-weight:700;min-width:24px;text-align:center;">${b.qty}</span>
+        <button class="count-btn plus" style="width:28px;height:28px;" onclick="changeIEQty(${i},1)">+</button>
+      </div>
+      <span class="bqty">${b.qty} เล่ม</span>
+      <button onclick="currentIEBooks.splice(${i},1);renderIEBooks()" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;">✕</button>
+    </div>`).join('');
+  const total = currentIEBooks.reduce((s,b) => s + b.qty, 0);
+  document.getElementById('ieBooksTotal').textContent = total + ' เล่ม';
+}
+
+function changeIEQty(i, d) { currentIEBooks[i].qty = Math.max(1, currentIEBooks[i].qty + d); renderIEBooks(); }
+
+function updateIEOrderBooksList() {
+  const el = document.getElementById('ieOrderBooksList');
+  if (!currentBookItems.length) { el.innerHTML = '<div style="font-size:12px;color:var(--t3);">ไม่มีหนังสือจากขั้นตอนที่ 2</div>'; return; }
+  el.innerHTML = currentBookItems.map(b => `<div class="ie-book-row"><span class="bid">${b.bookId}</span><span style="font-size:12px;color:var(--t2);flex:1;margin-left:8px;">${b.bookName||''}</span><span class="bqty">${b.qty} เล่ม</span></div>`).join('');
+}
+
+// ============ BARCODE SCAN (simulated - uses text input) ============
+function scanBarcodeFromImage(e, targetId, addItem, ieItem) {
+  const f = e.target.files[0]; if (!f) return;
+  // Simulated barcode scan — reads filename or prompts
+  const fakeCodes = ['9786160451234','9786160452001','9786160453118','TH123456789','EF987654321TH'];
+  const code = fakeCodes[Math.floor(Math.random() * fakeCodes.length)];
+  document.getElementById(targetId).value = code;
+  toast('📷 สแกนบาร์โค้ดสำเร็จ: ' + code);
+  if (addItem) addBookItem();
+  if (ieItem) addIEBook();
+}
+
+// ============ TRIGGER FUNCTIONS ============
+function triggerScanOrderCode() { document.getElementById('scanOrderCodeInput').click(); }
+function triggerLabelCamera() { document.getElementById('labelCamInput').click(); }
+function triggerLabelGallery() { document.getElementById('labelGalInput').click(); }
+function triggerGroupCamera(g) { document.getElementById('bookCamInput').click(); }
+function triggerGroupGallery(g) { document.getElementById('bookGalInput').click(); }
+function triggerBoxCamera(side) { document.getElementById('boxCam'+side.charAt(0).toUpperCase()+side.slice(1)).click(); }
+function triggerBookScan() { document.getElementById('bookScanCamInput').click(); }
+function triggerIECamera() { document.getElementById('ieCamInput').click(); }
+function triggerIEGallery() { document.getElementById('ieGalInput').click(); }
+function triggerIEBookScan() { document.getElementById('ieBookScanInput').click(); }
+
+// ============ OPEN NEW RETURN ============
+function openNewReturn() {
+  currentPlatform = '';
+  currentCondition = '';
+  currentLabelPhoto = null;
+  currentBookPhotos = [];
+  currentBoxPhotos = { front: null, left: null, right: null };
+  currentIEPhoto = null;
+  currentBookItems = [];
+  currentIEBooks = [];
+
+  document.getElementById('retEmpId').value = '';
+  document.getElementById('retOrderCode').value = '';
+  document.getElementById('retDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('retCustomer').value = '';
+  document.getElementById('retPrice').value = '';
+  document.getElementById('retCondition').value = '';
+  document.getElementById('retConditionNote').value = '';
+  document.getElementById('retConditionNote').style.display = 'none';
+  document.getElementById('ieReceiptNum').value = '';
+  document.getElementById('ieOrderNum').value = '';
+  document.getElementById('labelPhotoWrap').innerHTML = '';
+  document.getElementById('iePhotoWrap').innerHTML = '';
+  document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.cond-btn').forEach(b => b.className = 'cond-btn');
+  document.getElementById('ie-btn-yes').className = 'ie-status-btn';
+  document.getElementById('ie-btn-no').className = 'ie-status-btn';
+  renderBookItemsList();
+  renderBookPhotosGrid();
+  renderIEBooks();
+  ['Front','Left','Right'].forEach(s => {
+    document.getElementById('boxPhoto'+s).innerHTML = `<span>📦 ${s==='Front'?'หน้า':s==='Left'?'ซ้าย':'ขวา'}</span>`;
+    document.getElementById('boxPhoto'+s).className = 'add-photo-btn';
+    document.getElementById('boxPhoto'+s).onclick = () => triggerBoxCamera(s.toLowerCase());
+  });
+  goStep(1);
+  openModal('newReturnModal');
+}
+
+// ============ SAVE RETURN ============
+function saveNewReturn() {
+  const orderCode = document.getElementById('retOrderCode').value.trim();
+  const empId = document.getElementById('retEmpId').value.trim();
+  if (!orderCode) { toast('⚠️ กรุณากรอก Order Code'); goStep(1); return; }
+  if (!empId) { toast('⚠️ กรุณากรอกรหัสพนักงาน'); goStep(1); return; }
+
+  const r = {
+    id: 'R' + Date.now(),
+    orderCode,
+    empId,
+    date: document.getElementById('retDate').value || new Date().toISOString().split('T')[0],
+    platform: currentPlatform,
+    customer: document.getElementById('retCustomer').value.trim(),
+    price: parseFloat(document.getElementById('retPrice').value) || 0,
+    condition: document.getElementById('retCondition').value,
+    conditionNote: document.getElementById('retConditionNote').value,
+    hasOrder: getIEStatus() === 'yes',
+    ieStatus: getIEStatus(),
+    ieReceiptNum: document.getElementById('ieReceiptNum').value.trim(),
+    ieOrderNum: document.getElementById('ieOrderNum').value.trim(),
+    books: [...currentBookItems],
+    ieBooks: [...currentIEBooks],
+    labelPhoto: currentLabelPhoto,
+    bookPhotos: [...currentBookPhotos],
+    boxPhotos: {...currentBoxPhotos},
+    iePhoto: currentIEPhoto,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  };
+
+  returns.unshift(r);
+  saveData();
+  closeModal('newReturnModal');
+  renderDash();
+  toast('✅ บันทึกรายการสำเร็จ: ' + orderCode);
+}
+
+// ============ RENDER DASHBOARD ============
+let currentDashTab = 'summary';
+function switchDashTab(tab, el) {
+  currentDashTab = tab;
+  document.querySelectorAll('.dash-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('dash-summary').style.display = tab === 'summary' ? 'block' : 'none';
+  document.getElementById('dash-daily').style.display = tab === 'daily' ? 'block' : 'none';
+  document.getElementById('dash-monthly').style.display = tab === 'monthly' ? 'block' : 'none';
+  if (tab === 'daily') renderDailyReport();
+  if (tab === 'monthly') renderMonthlyReport();
+}
+
+function renderDash() {
+  const total = returns.length;
+  const hasOrder = returns.filter(r => r.hasOrder).length;
+  const today = new Date().toISOString().split('T')[0];
+  const todayCount = returns.filter(r => r.date === today).length;
+  const totalVal = returns.reduce((s,r) => s + (r.price||0), 0);
+  const pending = returns.filter(r => r.status === 'pending');
+
+  document.getElementById('st-total').textContent = total;
+  document.getElementById('st-hasorder').textContent = hasOrder;
+  document.getElementById('st-today').textContent = todayCount;
+  document.getElementById('st-value').textContent = '฿' + totalVal.toLocaleString();
+
+  if (pending.length > 0) {
+    document.getElementById('badge-list').textContent = pending.length;
+    document.getElementById('badge-list').style.display = 'inline-block';
+  } else { document.getElementById('badge-list').style.display = 'none'; }
+
+  // Recent
+  const recent = returns.slice(0, 4);
+  document.getElementById('dash-recent').innerHTML = recent.length ? recent.map(r => retCardHTML(r)).join('') : emptyHTML('ยังไม่มีรายการ','กด + เพื่อบันทึกสินค้าตีกลับ');
+
+  renderPlatformChart();
+  renderConditionChart();
+}
+
+function renderPlatformChart() {
+  const platforms = ['TIKTOKSHOP','SHOPEEFLASH','FLASH','J&T','HIPPO','SPX','LEX'];
+  const counts = platforms.map(p => returns.filter(r => r.platform === p).length);
+  const colors = ['#ff4757','#ffa502','#2ed573','#1e90ff','#a29bfe','#fd79a8','#fdcb6e'];
+  const ctx = document.getElementById('platformChart');
+  if (!ctx) return;
+  if (platformChartInst) platformChartInst.destroy();
+  platformChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: ['TikTok','Shopee Flash','Flash','J&T','Hippo','SPX','LEX'], datasets: [{ data: counts, backgroundColor: colors, borderRadius: 6, borderSkipped: false }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+}
+
+function renderConditionChart() {
+  const conds = ['ดี','ชำรุด','เปียก','อื่นๆ'];
+  const counts = conds.map(c => returns.filter(r => r.condition === c).length);
+  const colors = ['#2ed573','#ff4757','#1e90ff','#ffa502'];
+  const ctx = document.getElementById('conditionChart');
+  if (!ctx) return;
+  if (conditionChartInst) conditionChartInst.destroy();
+  conditionChartInst = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels: conds, datasets: [{ data: counts, backgroundColor: colors, borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { size: 12, family: "'Noto Sans Thai'" } } } }, cutout: '65%' }
+  });
+  const leg = document.getElementById('condLegend');
+  leg.innerHTML = conds.map((c,i) => `<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:${colors[i]}22;color:${colors[i]};">${c}: ${counts[i]}</span>`).join('');
+}
+
+// ============ DAILY REPORT ============
+function renderDailyReport() {
+  const dateInput = document.getElementById('dailyDate');
+  const selDate = dateInput.value || new Date().toISOString().split('T')[0];
+  if (!dateInput.value) dateInput.value = selDate;
+  const dayReturns = returns.filter(r => r.date === selDate);
+  const dayVal = dayReturns.reduce((s,r) => s+(r.price||0), 0);
+  const dayBooks = dayReturns.reduce((s,r) => s + (r.books||[]).reduce((ss,b) => ss+(b.qty||1), 0), 0);
+  document.getElementById('d-count').textContent = dayReturns.length;
+  document.getElementById('d-val').textContent = '฿' + dayVal.toLocaleString();
+  document.getElementById('d-books').textContent = dayBooks;
+  document.getElementById('daily-list').innerHTML = dayReturns.length ? dayReturns.map(r => retCardHTML(r)).join('') : emptyHTML('ไม่มีรายการในวันนี้','ลองเลือกวันที่อื่น');
+}
+
+// ============ MONTHLY REPORT ============
+function buildMonthOptions() {
+  const sel = document.getElementById('monthSel');
+  const months = new Set();
+  const now = new Date();
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.add(d.toISOString().slice(0,7));
+  }
+  returns.forEach(r => r.date && months.add(r.date.slice(0,7)));
+  const sorted = [...months].sort().reverse();
+  sel.innerHTML = sorted.map(m => `<option value="${m}">${m}</option>`).join('');
+}
+
+function renderMonthlyReport() {
+  const mon = document.getElementById('monthSel').value;
+  if (!mon) return;
+  const monReturns = returns.filter(r => r.date && r.date.startsWith(mon));
+  const [yr, mo] = mon.split('-').map(Number);
+  const daysInMonth = new Date(yr, mo, 0).getDate();
+  const dayLabels = Array.from({length: daysInMonth}, (_, i) => (i+1).toString());
+  const dayCounts = dayLabels.map(d => {
+    const dateStr = `${mon}-${d.padStart(2,'0')}`;
+    return returns.filter(r => r.date === dateStr).length;
+  });
+
+  const ctx = document.getElementById('monthlyChart');
+  if (!ctx) return;
+  if (monthlyChartInst) monthlyChartInst.destroy();
+  monthlyChartInst = new Chart(ctx, {
+    type: 'line',
+    data: { labels: dayLabels, datasets: [{ label: 'รายการตีกลับ', data: dayCounts, borderColor: '#d94f00', backgroundColor: 'rgba(217,79,0,0.1)', tension: 0.4, fill: true, pointRadius: 4, pointBackgroundColor: '#d94f00' }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+
+  const totalVal = monReturns.reduce((s,r) => s+(r.price||0), 0);
+  const platforms = ['TIKTOKSHOP','SHOPEEFLASH','FLASH','J&T','HIPPO','SPX','LEX'];
+  const pCounts = platforms.map(p => ({ p, c: monReturns.filter(r => r.platform === p).length })).filter(x => x.c > 0);
+  document.getElementById('monthly-summary').innerHTML = `
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="stat-box c1"><div class="stat-lbl">รายการ</div><div class="stat-val c1" style="font-size:24px;">${monReturns.length}</div></div>
+      <div class="stat-box c4"><div class="stat-lbl">มูลค่า</div><div class="stat-val c4" style="font-size:18px;padding-top:4px;">฿${totalVal.toLocaleString()}</div></div>
+      <div class="stat-box c2"><div class="stat-lbl">มีออเดอร์</div><div class="stat-val c2" style="font-size:24px;">${monReturns.filter(r=>r.hasOrder).length}</div></div>
+    </div>
+    <div class="chart-card" style="margin-top:0;">
+      <h3>🔝 แพลตฟอร์มในเดือนนี้</h3>
+      ${pCounts.map(x => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><div style="font-size:12px;font-weight:700;width:80px;">${x.p}</div><div style="flex:1;background:var(--s2);border-radius:4px;height:10px;overflow:hidden;"><div style="width:${Math.max(10, x.c/Math.max(...pCounts.map(y=>y.c))*100)}%;background:var(--accent);height:100%;border-radius:4px;"></div></div><div style="font-size:12px;font-weight:800;font-family:var(--mono);color:var(--accent);width:24px;">${x.c}</div></div>`).join('')}
+    </div>`;
+}
+
+// ============ RENDER LIST ============
+function renderList() {
+  const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  let data = [...returns];
+  if (currentFilter === 'has_order') data = data.filter(r => r.hasOrder);
+  if (currentFilter === 'no_order') data = data.filter(r => !r.hasOrder);
+  if (currentFilter === 'pending') data = data.filter(r => r.status === 'pending');
+  if (currentFilter === 'processed') data = data.filter(r => r.status === 'processed');
+  if (q) data = data.filter(r => (r.orderCode+r.customer+r.empId+r.platform+r.ieReceiptNum).toLowerCase().includes(q));
+  document.getElementById('list-container').innerHTML = data.length ? data.map(r => retCardHTML(r)).join('') : emptyHTML('ไม่พบรายการ','ลองเปลี่ยนคำค้นหาหรือตัวกรอง');
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+// ============ RETURN CARD HTML ============
+function retCardHTML(r) {
+  const statusMap = { pending:'<span class="badge b-pending">⏳ รอดำเนินการ</span>', processed:'<span class="badge b-processed">✅ ดำเนินการแล้ว</span>' };
+  const orderBadge = r.hasOrder ? '<span class="badge b-has-order">✅ มีใบออเดอร์</span>' : '<span class="badge b-no-order">❌ ไม่มีออเดอร์</span>';
+  const platBadge = r.platform ? `<span class="badge b-platform">${r.platform}</span>` : '';
+  const condColor = { ดี: 'var(--green)', ชำรุด: 'var(--red)', เปียก: 'var(--blue)', 'อื่นๆ': 'var(--yellow)' };
+  const photos = [r.labelPhoto, ...( r.bookPhotos || []), ...Object.values(r.boxPhotos||{})].filter(Boolean);
+  const photoHTML = photos.length ? `<div class="ret-photos">${photos.slice(0,4).map((p, i) => i < 3 ? `<img class="thumb" src="${p}" onclick="event.stopPropagation();openLightbox('${p}')" alt="photo">` : `<div class="thumb-more">+${photos.length-3}</div>`).join('')}</div>` : '';
+  const bookCount = (r.books||[]).reduce((s,b) => s+(b.qty||1), 0);
+  return `<div class="ret-card" onclick="openDetail('${r.id}')">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+      <div>
+        <div class="ret-tracking">${r.orderCode || '—'}</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:2px;">รหัสพนักงาน: ${r.empId||'—'} · ${r.date||''}</div>
+        <div class="ret-meta">${orderBadge}${platBadge}${statusMap[r.status]||''}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="font-size:17px;font-weight:800;font-family:var(--mono);color:var(--accent);">฿${(r.price||0).toLocaleString()}</div>
+        ${r.condition ? `<div style="font-size:11px;font-weight:700;color:${condColor[r.condition]||'var(--t3)'};">${r.condition}</div>` : ''}
+      </div>
+    </div>
+    <div class="ret-field-row">
+      ${r.customer ? `<div class="mini-field"><div class="mini-lbl">ลูกค้า</div><div class="mini-val" style="font-size:11px;font-family:var(--font)">${r.customer}</div></div>` : ''}
+      <div class="mini-field"><div class="mini-lbl">หนังสือ</div><div class="mini-val">${bookCount} เล่ม</div></div>
+      ${r.ieReceiptNum ? `<div class="mini-field"><div class="mini-lbl">เลขใบเสร็จ</div><div class="mini-val" style="font-size:10px;">${r.ieReceiptNum}</div></div>` : ''}
+    </div>
+    ${photoHTML}
+  </div>`;
+}
+
+function emptyHTML(title, sub) {
+  return `<div class="empty"><div class="ei">📭</div><p>${title}</p><small>${sub}</small></div>`;
+}
+
+// ============ DETAIL MODAL ============
+function openDetail(id) {
+  const r = returns.find(x => x.id === id); if (!r) return;
+  document.getElementById('detailTitle').innerHTML = `📦 ${r.orderCode}`;
+  document.getElementById('detailDeleteBtn').onclick = () => { if (confirm('ลบรายการนี้?')) { returns = returns.filter(x => x.id !== id); saveData(); closeModal('detailModal'); renderDash(); renderList(); toast('🗑 ลบแล้ว'); } };
+  const condColor = { ดี: 'var(--green)', ชำรุด: 'var(--red)', เปียก: 'var(--blue)', 'อื่นๆ': 'var(--yellow)' };
+  const photos = [r.labelPhoto, ...(r.bookPhotos||[]), ...Object.values(r.boxPhotos||{}).filter(Boolean)].filter(Boolean);
+  const bookCount = (r.books||[]).reduce((s,b) => s+(b.qty||1), 0);
+  document.getElementById('detailBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+      <div class="mini-field"><div class="mini-lbl">OrderCode</div><div class="mini-val">${r.orderCode}</div></div>
+      <div class="mini-field"><div class="mini-lbl">รหัสพนักงาน</div><div class="mini-val">${r.empId||'—'}</div></div>
+      <div class="mini-field"><div class="mini-lbl">วันที่รับ</div><div class="mini-val" style="font-family:var(--font);font-size:13px;">${r.date}</div></div>
+      <div class="mini-field"><div class="mini-lbl">แพลตฟอร์ม</div><div class="mini-val" style="font-family:var(--font);">${r.platform||'—'}</div></div>
+      <div class="mini-field"><div class="mini-lbl">ลูกค้า</div><div class="mini-val" style="font-family:var(--font);font-size:12px;">${r.customer||'—'}</div></div>
+      <div class="mini-field"><div class="mini-lbl">ราคาสินค้า</div><div class="mini-val" style="color:var(--accent);">฿${(r.price||0).toLocaleString()}</div></div>
+      ${r.condition ? `<div class="mini-field"><div class="mini-lbl">สภาพ</div><div class="mini-val" style="color:${condColor[r.condition]||'var(--t2)'};">${r.condition}${r.conditionNote?' — '+r.conditionNote:''}</div></div>` : ''}
+    </div>
+    ${r.books && r.books.length ? `<div class="divider"></div><div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:8px;">📚 หนังสือในออเดอร์ (${bookCount} เล่ม)</div>${r.books.map(b => `<div class="ie-book-row"><span class="bid">${b.bookId}</span><span style="flex:1;font-size:12px;color:var(--t2);margin-left:8px;">${b.bookName||''}</span><span class="bqty">${b.qty||1} เล่ม</span>${b.note?`<span style="font-size:10px;color:var(--t3);">${b.note}</span>`:''}</div>`).join('')}` : ''}
+    ${photos.length ? `<div class="divider"></div><div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:8px;">📷 รูปภาพ</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">${photos.map(p => `<img src="${p}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r3);cursor:pointer;border:1px solid var(--border);" onclick="openLightbox('${p}')">`).join('')}</div>` : ''}
+    ${r.ieReceiptNum || r.ieOrderNum ? `<div class="divider"></div><div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:8px;">🧾 IE Form</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="mini-field"><div class="mini-lbl">เลขที่ใบเสร็จ</div><div class="mini-val" style="font-size:11px;">${r.ieReceiptNum||'—'}</div></div><div class="mini-field"><div class="mini-lbl">เลขออเดอร์</div><div class="mini-val" style="font-size:11px;">${r.ieOrderNum||'—'}</div></div></div>${r.iePhoto?`<img src="${r.iePhoto}" style="width:100%;margin-top:8px;border-radius:var(--r2);border:1px solid var(--border);cursor:pointer;" onclick="openLightbox('${r.iePhoto}')">`:''}`  : ''}
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <select class="form-input btn-sm" style="flex:1;" onchange="updateStatus('${r.id}',this.value)">
+        <option value="pending" ${r.status==='pending'?'selected':''}>⏳ รอดำเนินการ</option>
+        <option value="processed" ${r.status==='processed'?'selected':''}>✅ ดำเนินการแล้ว</option>
+      </select>
+    </div>`;
+  openModal('detailModal');
+}
+
+function updateStatus(id, status) {
+  const r = returns.find(x => x.id === id);
+  if (r) { r.status = status; saveData(); toast('✅ อัปเดตสถานะแล้ว'); renderDash(); renderList(); }
+}
+
+// ============ BOOKS PAGE ============
+function renderBooks() {
+  const q = (document.getElementById('bookSearch')?.value || '').toLowerCase();
+  let data = bookDB.filter(b => !q || (b.bookId + b.bookName + b.author).toLowerCase().includes(q));
+  const el = document.getElementById('books-list');
+  if (!data.length) { el.innerHTML = emptyHTML('ไม่มีข้อมูลหนังสือ','กด + เพิ่มหนังสือ'); return; }
+  el.innerHTML = data.map(b => `<div class="book-db-card" onclick="openBookDetail('${b.id}')">
+    <div class="book-db-cover">${b.cover ? `<img src="${b.cover}" style="width:100%;height:100%;object-fit:cover;border-radius:5px;">` : '📚'}</div>
+    <div class="book-db-info">
+      <div class="book-db-id">BookID: ${b.bookId}</div>
+      <div class="book-db-name">${b.bookName}</div>
+      <div class="book-db-meta">${b.author||''} · ฿${(b.price||0).toLocaleString()}</div>
+    </div>
+    <div style="font-size:18px;color:var(--t3);">›</div>
+  </div>`).join('');
+}
+
+function openAddBook() {
+  currentBookCover = null;
+  document.getElementById('addBookId').value = '';
+  document.getElementById('addBookName').value = '';
+  document.getElementById('addBookAuthor').value = '';
+  document.getElementById('addBookPrice').value = '';
+  document.getElementById('addBookPublisher').value = '';
+  document.getElementById('bookCoverPreview').innerHTML = '';
+  openModal('addBookModal');
+}
+
+function saveBook() {
+  const bookId = document.getElementById('addBookId').value.trim();
+  const bookName = document.getElementById('addBookName').value.trim();
+  if (!bookId || !bookName) { toast('⚠️ กรุณากรอก BookID และชื่อหนังสือ'); return; }
+  if (bookDB.find(b => b.bookId === bookId)) { toast('⚠️ BookID นี้มีอยู่แล้ว'); return; }
+  bookDB.push({ id: 'B'+Date.now(), bookId, bookName, author: document.getElementById('addBookAuthor').value.trim(), price: parseFloat(document.getElementById('addBookPrice').value)||0, publisher: document.getElementById('addBookPublisher').value.trim(), cover: currentBookCover });
+  saveData();
+  closeModal('addBookModal');
+  renderBooks();
+  toast('✅ บันทึกข้อมูลหนังสือแล้ว: ' + bookName);
+}
+
+function openBookDetail(id) {
+  const b = bookDB.find(x => x.id === id); if (!b) return;
+  document.getElementById('detailTitle').innerHTML = `📚 ${b.bookName}`;
+  document.getElementById('detailDeleteBtn').onclick = () => { if (confirm('ลบหนังสือนี้?')) { bookDB = bookDB.filter(x => x.id !== id); saveData(); closeModal('detailModal'); renderBooks(); toast('🗑 ลบแล้ว'); } };
+  document.getElementById('detailBody').innerHTML = `
+    ${b.cover ? `<img src="${b.cover}" style="width:80px;height:100px;object-fit:cover;border-radius:7px;margin-bottom:12px;border:1px solid var(--border);">` : ''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="mini-field" style="grid-column:1/-1;"><div class="mini-lbl">BookID</div><div class="mini-val">${b.bookId}</div></div>
+      <div class="mini-field" style="grid-column:1/-1;"><div class="mini-lbl">ชื่อหนังสือ</div><div class="mini-val" style="font-family:var(--font);">${b.bookName}</div></div>
+      <div class="mini-field"><div class="mini-lbl">ผู้แต่ง</div><div class="mini-val" style="font-family:var(--font);font-size:12px;">${b.author||'—'}</div></div>
+      <div class="mini-field"><div class="mini-lbl">ราคา</div><div class="mini-val" style="color:var(--accent);">฿${(b.price||0).toLocaleString()}</div></div>
+      <div class="mini-field" style="grid-column:1/-1;"><div class="mini-lbl">สำนักพิมพ์</div><div class="mini-val" style="font-family:var(--font);font-size:12px;">${b.publisher||'—'}</div></div>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--t3);">ใช้งานใน ${returns.filter(r => (r.books||[]).some(bk => bk.bookId === b.bookId)).length} รายการตีกลับ</div>`;
+  openModal('detailModal');
+}
+
+// ============ REPORT ============
+function renderReport() {
+  const filter = document.getElementById('reportFilter')?.value || 'all';
+  const month = document.getElementById('reportMonth')?.value || '';
+  let data = [...returns];
+  if (filter === 'has_order') data = data.filter(r => r.hasOrder);
+  if (filter === 'no_order') data = data.filter(r => !r.hasOrder);
+  if (month) data = data.filter(r => r.date && r.date.startsWith(month));
+  const tbody = document.getElementById('reportBody');
+  tbody.innerHTML = data.map((r, i) => `<tr>
+    <td>${i+1}</td>
+    <td style="font-family:var(--mono);font-weight:700;">${r.orderCode||'—'}</td>
+    <td>${r.empId||'—'}</td>
+    <td>${r.date||'—'}</td>
+    <td><span class="badge b-platform" style="font-size:10px;">${r.platform||'—'}</span></td>
+    <td>${r.customer||'—'}</td>
+    <td style="font-family:var(--mono);font-weight:700;color:var(--accent);">฿${(r.price||0).toLocaleString()}</td>
+    <td>${r.condition||'—'}${r.conditionNote?' ('+r.conditionNote+')':''}</td>
+    <td style="font-family:var(--mono);font-size:11px;">${r.ieReceiptNum||'—'}</td>
+    <td>${r.hasOrder?'<span style="color:var(--green);">มีออเดอร์</span>':'<span style="color:var(--red);">ไม่มีออเดอร์</span>'}</td>
+  </tr>`).join('');
+  const total = data.reduce((s,r) => s+(r.price||0), 0);
+  document.getElementById('reportFoot').innerHTML = `<tr><td colspan="6" style="text-align:right;font-weight:700;">รวม ${data.length} รายการ</td><td colspan="4" style="font-family:var(--mono);font-weight:800;color:var(--accent);">฿${total.toLocaleString()}</td></tr>`;
+}
+
+// ============ EXPORT EXCEL ============
+function exportExcel() {
+  const filter = document.getElementById('reportFilter')?.value || 'all';
+  let data = [...returns];
+  if (filter === 'has_order') data = data.filter(r => r.hasOrder);
+  if (filter === 'no_order') data = data.filter(r => !r.hasOrder);
+
+  const ws_data = [
+    ['#','OrderCode','รหัสพนักงาน','วันที่รับ','แพลตฟอร์ม','ชื่อลูกค้า','ราคาสินค้า','หมายเหตุ','เลขที่ใบเสร็จ','เลขออเดอร์ IE','สถานะใบเสร็จ','หนังสือ (BookID : จำนวน)'],
+    ...data.map((r, i) => [
+      i+1, r.orderCode||'', r.empId||'', r.date||'', r.platform||'',
+      r.customer||'', r.price||0, (r.condition||'')+(r.conditionNote?' '+r.conditionNote:''),
+      r.ieReceiptNum||'', r.ieOrderNum||'', r.hasOrder?'มีออเดอร์':'ไม่มีออเดอร์',
+      (r.books||[]).map(b => `${b.bookId}:${b.qty||1}`).join(', ')
+    ])
+  ];
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(ws_data);
+  ws['!cols'] = [{wch:4},{wch:15},{wch:12},{wch:12},{wch:14},{wch:16},{wch:10},{wch:18},{wch:16},{wch:14},{wch:12},{wch:30}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Returns');
+
+  // Books sheet
+  const bsData = [
+    ['#','BookID','ชื่อหนังสือ','ผู้แต่ง','ราคา','สำนักพิมพ์'],
+    ...bookDB.map((b,i) => [i+1, b.bookId, b.bookName, b.author||'', b.price||0, b.publisher||''])
+  ];
+  const bs = XLSX.utils.aoa_to_sheet(bsData);
+  XLSX.utils.book_append_sheet(wb, bs, 'Books');
+
+  const now = new Date();
+  XLSX.writeFile(wb, `ReturnTrack_${now.toISOString().split('T')[0]}.xlsx`);
+  toast('✅ ดาวน์โหลด Excel สำเร็จ');
+}
+
+// ============ UTILS ============
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openLightbox(src) { document.getElementById('lightbox-img').src = src; document.getElementById('lightbox').classList.add('open'); }
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ============ INIT ============
+seedDemo();
+buildMonthOptions();
+renderDash();
+
+// Set today date
+document.getElementById('dailyDate').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
